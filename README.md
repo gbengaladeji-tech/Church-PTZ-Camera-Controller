@@ -1,8 +1,8 @@
 # Church PTZ Camera Controller
 
 **Project started:** 2026-08-23
-**Current phase (2026-12-06):** Digital prototype design and bench firmware candidate; independent review and physical build preparation underway
-**Prototype target:** 2026-12-31 (stretch goal, conditional on engineering review and hardware availability)
+**Current phase (2026-12-18):** Prototype quotation, mechanical fit preparation and independent engineering review
+**Prototype target:** January 24, 2027 (conditional planning target, not a release date)
 **Goal:** Build a practical physical PTZ camera controller for real use by my church media team
 
 ## About This Project
@@ -98,26 +98,34 @@ Keyboard / Xbox / Arduino
 
 **Important:** real RS-422 transmission to a church PTR-10/T has not yet been completed. The electrical interface, connector pinout, device mode, and first controlled hardware test still need to be verified.
 
-## Current Build Status — December 6, 2026
+## Current Build Status — December 18, 2026
 
 | Subsystem | Current engineering status |
 | --- | --- |
-| MAIN carrier PCB | PCB-R4 engineering candidate; independent electrical review requested |
-| Left and right keypad PCBs | PCB-R3 engineering candidates; 28 switches and three encoder interfaces in total |
-| Enclosure | RCA1 digital mechanical design; physical fit and fabrication pending |
-| Firmware | FW2-BENCH source and target build; offline regression tests reported passing |
-| Display | Editable interface and simulator available; native panel compilation and hardware validation pending |
-| Physical prototype | Not yet assembled or qualified |
+| MAIN carrier PCB | R4B review candidate; updated manufacturing details and power-margin review |
+| Left and right keypad PCBs | R3 review candidates; 28 switches and three encoder interfaces in total |
+| Enclosure | Original formed-metal RCA1 preserved; two editable economy candidates developed; further cost optimization underway |
+| Firmware | SRC4 target-integration source candidate; host regression tests completed; target build and hardware validation pending |
+| Display | Three-page physical-control/status interface and diagnostic behavior developed; hardware-specific compilation pending |
+| Mechanical prototype | Trial button caps fit; full-size unpowered enclosure fit study planned with dummy PCBs |
+| Manufacturing | All three PCB designs submitted for quotation, not production; professional assembly options being explored |
 
-Recent AI-assisted engineering work reorganized the schematics, improved selected PCB routes and addressed 17 reported via-drill intersections with solder-paste openings on MAIN. Reported digital design-rule and connectivity checks pass; electrical review, remaining assembly-process questions and physical verification are still required.
+### Engineering progress and evidence
 
-The FW2-BENCH candidate addresses a reproduced held reverse-zoom scheduling failure. The development report records 98 firmware/simulator tests and 15 display host tests passing, plus matching target builds. These are offline/build results, not proof of safe camera operation.
+- Three two-layer PCB candidates passed configured digital electrical and design-rule checks. The R4B review package records 17 digitally matched PCB mounting locations and independently regenerated manufacturing-layer comparisons.
+- The SRC4 development report records 33 new host tests, 112 inherited application tests, 15 display tests, and 18 diagnostic tests passing. These are reported software/simulation results, **not** evidence of compiled target firmware or successful camera operation.
+- Two editable mechanical enclosure candidates were developed to investigate lower manufacturing labour, fewer custom parts and simpler finishing. Final supplier pricing, structural verification and connector fit remain open.
+- The owner has physically tested trial button caps, received component samples and prepared quotation requests for the three boards. The next physical milestone is an unpowered full-size enclosure fit check using real controls, connectors and dimensionally accurate dummy PCBs.
 
-My own contributions include identifying schematic readability issues while inspecting KiCad, sourcing hardware, reporting a successful trial button-cap fit and arranging independent engineering feedback. AI-assisted design and software changes are distinguished from my physical observations and future build/test work.
+### What remains before manufacture or use
 
-**Not released for fabrication or deployment.** The current prototype is a candidate, not a tested product. No real-camera operation is claimed.
+Independent electrical and fabrication-process review, final manufacturing files, approved component selection, power and thermal qualification, target firmware compilation, physical fit testing and staged hardware commissioning are still required. An automated manufacturer quotation review is not electrical approval.
 
-The earlier architecture milestone is preserved in [docs/MILESTONE_2026-09-22.md](docs/MILESTONE_2026-09-22.md).
+**Not released for fabrication, powered testing or deployment.** No real-camera operation or completed physical prototype is claimed.
+
+AI-assisted CAD, electronics and software development are distinguished from the student's physical fit tests, supplier coordination, component sourcing, design decisions and future hands-on build and verification work.
+
+See the [December 18 project milestone](docs/MILESTONE_2026-12-18.md) for the next steps and the [September architecture milestone](docs/MILESTONE_2026-09-22.md) for earlier decisions.
 
 ## Version 1 Goals
 
@@ -150,7 +158,7 @@ The current enclosure direction is a polished sloped desktop controller with:
 - rear I/O panel
 - modular/serviceable construction
 
-The current RCA1 mechanical candidate uses a formed metal enclosure. Printed control caps and knobs remain trial parts; one cap fit has been reported by the owner. Fabrication, assembly and all-position fit checks are pending.
+The mechanical direction is a formed-metal enclosure with printable trial controls and selected internal supports. The original RCA1 is preserved, and economy candidates are being assessed for real manufacturing cost and compatibility. The owner reports successful button-cap trial fits; full-size enclosure fabrication, assembly and all-position fit checks are pending.
 
 ## Development Strategy
 
@@ -182,6 +190,9 @@ Major design decisions, failures, measurements, tests, CAD revisions, wiring cha
 - [Sponsor project brief](docs/SPONSOR_PROJECT_BRIEF.md)
 - [Sponsorship and project support](docs/SPONSORSHIP_AND_SUPPORT.md)
 
-## Confirmed Project Support
+## Project Support
 
-- **OSH Cut** — confirmed fabrication support for eligible project parts. Private sponsor codes and account-specific terms are intentionally not stored in the public repository.
+- **OSH Cut** — previously confirmed fabrication support for eligible project parts.
+- Component samples have been received. PCB fabrication, assembly, mechanical prototyping and engineering-review support are being discussed. Pending or conditional offers are not represented as confirmed funding.
+
+See the [sponsor brief](docs/SPONSOR_PROJECT_BRIEF.md) for the current support needs. Private sponsor codes, account details, commercial terms and unapproved design/manufacturing files are intentionally excluded.
