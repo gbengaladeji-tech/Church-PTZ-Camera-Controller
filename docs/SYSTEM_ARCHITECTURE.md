@@ -2,7 +2,9 @@
 
 ## Current hybrid architecture
 
-The current design replaces the earlier host-computer final architecture with an embedded RP2040/W5500 controller while preserving the useful software lessons from the Python prototype.
+Updated December 18, 2026. This diagram describes the intended architecture; the target build, interface qualification and real camera operation remain pending. See the [current milestone](MILESTONE_2026-12-18.md).
+
+The current design replaces the earlier host-computer final architecture with an embedded controller based on W55RP20-EVB-PICO (RP2040 and wired Ethernet) while preserving the useful software lessons from the Python prototype.
 
 ```text
 Operator
