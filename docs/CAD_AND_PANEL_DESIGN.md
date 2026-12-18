@@ -1,5 +1,7 @@
 # CAD and Control-Panel Design
 
+> **December 18, 2026 update:** This page records the original panel concept and CAD methodology. The current design uses formed-metal enclosure candidates rather than an entirely printed segmented enclosure. Small printed trial parts, dummy PCBs and selected internal supports remain useful for unpowered fit verification. The original layout is a concept, not a manufacturing drawing. See the [current milestone](MILESTONE_2026-12-18.md).
+
 ## Design goal
 
 Create a compact, professional, serviceable PTZ controller that is comfortable for volunteer operators and can be manufactured with a Bambu Lab A1 Mini plus selectively fabricated metal parts where they materially improve durability.
