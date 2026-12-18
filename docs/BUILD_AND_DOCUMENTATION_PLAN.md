@@ -1,5 +1,7 @@
 # Build, Hardware, and Documentation Plan
 
+> **December 18, 2026 update:** This is the archived September/November build plan, retained for project history. Its November target and preliminary component selections are superseded by the [December 18 milestone](MILESTONE_2026-12-18.md). The current conditional target is January 24, 2027; no manufacturing or powered operation is authorized. Private sponsorship terms and codes are not part of the current public documentation.
+
 ## Purpose
 
 This is the live build checklist for the Church PTZ Camera Controller. It records the current architecture, what has already been proven, what still needs to be purchased/built, the CAD and testing sequence, and the evidence that should be captured.
@@ -132,7 +134,7 @@ PCBWay may be useful for PCB fabrication/assembly once the design reaches a suit
 
 ## Fabrication support
 
-- OSH Cut has confirmed project fabrication support through a 50% discount arrangement for eligible orders through the end of 2026.
+- OSH Cut has confirmed project fabrication support through a discount arrangement for eligible orders through the end of 2026.
 - Private sponsor discount codes must never be stored in the public repository.
 - Unconfirmed sponsor discussions should not be presented as confirmed support.
 
