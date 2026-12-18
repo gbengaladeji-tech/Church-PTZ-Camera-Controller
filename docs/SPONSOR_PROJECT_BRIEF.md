@@ -1,78 +1,49 @@
 # Sponsor Project Brief
 
-## Project
+**Church PTZ Camera Controller** — December 18, 2026
 
-**Church PTZ Camera Controller**
+A student-led mechatronics project in Brampton, Ontario, intended to produce a practical, serviceable physical controller for a church media team. The owner is a Grade 12 student developing engineering knowledge through design review, component sourcing, hands-on fitting, assembly and testing.
 
-Student-led engineering project by a Grade 12 student in Brampton, Ontario.
+## Project goal
 
-## Problem
+Build a standalone physical controller for an existing Datavideo robotic camera system, with a joystick, camera-selection buttons, encoders, a display, preset controls and four dedicated RS-422 camera-control channels. A separate wired Ethernet connection is reserved for future verified network-camera support.
 
-My church uses robotic/PTZ cameras during live services and productions. The existing system works, but I want to understand the complete control path and build a physical controller that is easier for volunteers to learn, maintain, and expand.
+## Current engineering progress
 
-This is intended for real use, not only as a classroom demonstration.
+| Area | Status |
+| --- | --- |
+| Custom PCBs | Three routed two-layer design candidates: MAIN R4B and two R3 keypad boards |
+| Digital verification | Configured ERC/DRC checks and manufacturing-layer comparisons recorded; 17 PCB mounts checked digitally |
+| Embedded software | SRC4 source candidate; 33 new and 112 inherited application tests reported passing on the host |
+| Display | Three-page interface and diagnostic behavior developed; target compilation and validation remain open |
+| Mechanical design | Original formed-metal enclosure preserved; editable economical variants developed |
+| Hands-on progress | Trial button caps fitted; component samples received; full-size unpowered fit verification planned |
+| Procurement | Bare-board quotation requests prepared; investigating professional component placement |
 
-## Existing equipment
+No PCBs have been manufactured or qualified for deployment at this point. Firmware testing is offline; real camera movement has not been demonstrated.
 
-- Datavideo RMC-180 MARK II controller
-- Datavideo PTR-10/T MARK II robotic pan/tilt heads
-- Panasonic AG-CX350 professional 4K camcorders
+## Support that would make the greatest difference
 
-## Current controller architecture
+- Fabrication of a prototype set consisting of one MAIN and two different keypad PCBs, or an economical minimum batch.
+- Professional assembly or partial assembly of the small surface-mount components, particularly those with inaccessible solder joints that require consistent process control and inspection.
+- Component sourcing from the reviewed bill of materials, without unnecessarily duplicating already available components.
+- Design-for-manufacture guidance, independent engineering review, appropriate solder-joint inspection and practical educational advice.
+- Unpowered mechanical fit-prototype fabrication and suitable offcuts, where supported.
+- Shipping assistance or educational pricing if available.
 
-The current design uses a W5500-EVB-PICO / RP2040 platform with:
+Support is sought for the project, not personal tuition. A smaller contribution or technical guidance is also appreciated. All supplier quotations and offered assistance remain separate from manufacturing authorization.
 
-- physical joystick and button controls
-- CAM 1-10 operator selection
-- four dedicated RS-422 camera-control outputs for the existing church system
-- one wired Ethernet interface for future verified DVIP/IP camera-control support
-- preset, speed, zoom/focus, STOP/lock, and status-display functions
-- a modular serviceable enclosure designed around Bambu Lab A1 Mini manufacturing limits
+## Learning, evidence and acknowledgement
 
-## What has already been proven
+The student's goal is to understand the system and personally carry out fit inspections, assembly/integration, measurements, commissioning and documentation. AI-assisted engineering work is identified separately from physical observations and the student's decisions.
 
-- VISCA command generation for camera addressing, pan/tilt, stop, zoom, speed modes, and presets
-- keyboard simulation
-- Xbox analog control testing
-- Arduino serial input
-- physical analog joystick input through Arduino
-- input validation and controller-state handling
-- automated controller tests
+The repository records architecture, documented tests, limitations and milestones. Confirmed sponsor contributions will be acknowledged accurately as agreed; private commercial terms, private files and unapproved design releases will not be published.
 
-## What is not yet claimed
+## Timeline and safety
 
-Real RS-422 control of a church PTR-10/T has not yet been completed. The electrical interface, exact pinout/control mode, and first controlled hardware test remain part of the next engineering stage.
+January 24, 2027 is the current conditional prototype target. Electrical and mechanical verification, component availability and supplier lead times determine the schedule. Only after independent review and staged bench qualification can controlled low-speed testing on one approved church camera begin; remaining camera profiles stay inhibited until verified.
 
-This distinction is deliberate: the project documentation separates simulated/proven software behavior from real-hardware validation.
-
-## Current build phase
-
-The project is now moving from software validation into hardware integration, PCB/prototyping, CAD, enclosure development, and controlled real-equipment testing.
-
-Current target completion: **November 6, 2026**.
-
-## Useful forms of support
-
-Depending on the organization, useful support could include:
-
-- PCB fabrication or assembly
-- DFM review
-- enclosure/control-panel fabrication
-- technical PTZ/VISCA/RS-422 guidance
-- temporary/demo development hardware
-- educational/project pricing
-- connectors, switches, controls, or other relevant hardware
-
-The project does not need every company to provide hardware. Accurate engineering advice or a referral to the right technical contact can also be valuable.
-
-## Documentation
-
-The public repository records architecture decisions, tests, failures, safety rules, milestones, and future CAD revisions so that support can be connected to a real and documented engineering process.
-
-Any sponsor contribution will be described accurately. Unconfirmed discussions are not presented as sponsorship.
-
-## Safety
-
-The project uses staged testing. One RS-422 channel will be electrically verified and tested with one approved church camera/head before expanding to the full four-channel system.
-
-The four camera-control ports are dedicated RS-422 connections and are kept clearly separate from the real Ethernet/LAN interface.
+- [Project overview](../README.md)
+- [December 18 milestone](MILESTONE_2026-12-18.md)
+- [Testing plan](TESTING.md)
+- [Sponsorship record](SPONSORSHIP_AND_SUPPORT.md)
