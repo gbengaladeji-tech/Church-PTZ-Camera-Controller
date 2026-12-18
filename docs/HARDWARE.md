@@ -1,5 +1,7 @@
 # Hardware Plan
 
+> **December 18, 2026 update:** The plan below records the earlier September hardware-selection stage. The current platform is W55RP20-EVB-PICO, with MAIN R4B and two R3 keypad review candidates, not the earlier provisional board configuration. A formed-metal enclosure is now the primary design direction. See the [current milestone](MILESTONE_2026-12-18.md) for current status, approvals and schedule.
+
 ## Existing church hardware observed
 
 Confirmed equipment:
