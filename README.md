@@ -1,7 +1,7 @@
 # Church PTZ Camera Controller
 
 **Project started:** 2026-08-23
-**Current phase (2026-12-22):** IR6 bench and manufacturing review. Hardware release is on hold.
+**Current phase (2026-12-22):** IR7 engineering review. Hardware and camera operation are on hold.
 **Prototype target:** December 31, 2026 (conditional planning target, not a release date)
 **Goal:** Build a practical physical PTZ camera controller for real use by my church media team
 
@@ -102,15 +102,15 @@ Keyboard / Xbox / Arduino
 
 **Hold for independent review.** Do not order, flash, power, attach field wiring or drive cameras from this candidate. There is no independent stopping path. The original desktop demonstration above is separate from the target code.
 
-[Bench source, configuration site and tests](firmware/ir6/README.md) · [Build and recovery](firmware/ir6/Deployment.md) · [Service protocol](firmware/ir6/Service.md)
+[Bench source, configuration site and tests](firmware/ir7/README.md) · [Build and recovery](firmware/ir7/Deployment.md) · [Service protocol](firmware/ir7/Service.md)
 
 | Subsystem | Evidence and open questions |
 | --- | --- |
-| MAIN R4C and KEY-L/R R3A | Three digital KiCad checks clean. C16 via moved on MAIN. Electrical margin, availability and factory review remain open. |
-| Mechanical study | 1.60 mm board stack trial. Test caps were tried by the owner. Connector, harness and full enclosure checks are pending. |
-| W55RP20-EVB-PICO | DIAG5.1 and OP5.2 cross-compiled. 90 host tests and 48 emulated port sessions. No hardware claim. |
-| Display | P4 status pages use physical keys. The exact panel suffix and native Editor build are pending. |
-| Motion | A raw step check catches one fault. A slow fault can still command motion. Stop independence and camera qualification remain mandatory. |
+| MAIN R4D and KEY-L/R R3B | Three native board checks passed. R90 remains unpopulated to isolate GP15. Power, protection and shop qualification remain open. |
+| Mechanical study | Four guide positions revised in the 1.60 mm model. Rear deflection, opening and physical fit remain unverified. |
+| W55RP20-EVB-PICO | DIAG7.0 and OP7.0 each built twice. 103 host tests and 48 simulated port sessions passed. No device tested. |
+| Display | P5 status pages use physical MENU. Device suffix and Windows Editor build pending. |
+| Motion | Hardware TX disabled. A same-direction fault during simulated consent can still look valid. Independent head stop unresolved. |
 
 AI-assisted implementation and digital tests are distinct from the owner's requirements, design choices, sourcing and trial fit. See the [December 18 milestone](docs/MILESTONE_2026-12-18.md) and [September architecture](docs/MILESTONE_2026-09-22.md) for history.
 

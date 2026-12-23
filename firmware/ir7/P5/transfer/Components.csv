@@ -1,0 +1,22 @@
+Page ID,Page,Local id expected,Name,Class,x,y,width,height,font,txt_maxl,pco,bco,Meaning,On load
+0,home,1,t0,Text,10,3,380,32,0,28,65535,0,title / interlock,WAIT FOR HOST
+0,home,2,t1,Text,10,40,380,32,0,28,0,65535,slot / speed cap,--
+0,home,3,t2,Text,10,77,380,32,0,28,0,65535,pan tilt zoom demand,--
+0,home,4,t3,Text,10,114,380,32,0,28,0,65535,transaction status,--
+0,home,5,t4,Text,10,151,380,32,0,28,0,65535,preset request,--
+0,home,6,t5,Text,10,188,380,32,0,28,0,65535,local lens detents,--
+0,home,7,tmLoss,Timer,,,,,,,,,500 ms enabled,
+1,inputs,1,t0,Text,10,3,380,32,0,28,65535,0,baud and timeout,WAIT FOR HOST
+1,inputs,2,t1,Text,10,40,380,32,0,28,0,65535,raw pan,--
+1,inputs,3,t2,Text,10,77,380,32,0,28,0,65535,raw tilt,--
+1,inputs,4,t3,Text,10,114,380,32,0,28,0,65535,raw zoom,--
+1,inputs,5,t4,Text,10,151,380,32,0,28,0,65535,scaled percent,--
+1,inputs,6,t5,Text,10,188,380,32,0,28,0,65535,interlock,--
+1,inputs,7,tmLoss,Timer,,,,,,,,,500 ms enabled,
+2,status,1,t0,Text,10,3,380,32,0,28,65535,0,firmware / protocol,WAIT FOR HOST
+2,status,2,t1,Text,10,40,380,32,0,28,0,65535,reset flags,--
+2,status,3,t2,Text,10,77,380,32,0,28,0,65535,GP15 command,--
+2,status,4,t3,Text,10,114,380,32,0,28,0,65535,latched fault,--
+2,status,5,t4,Text,10,151,380,32,0,28,0,65535,four port addresses,--
+2,status,6,t5,Text,10,188,380,32,0,28,0,65535,navigation,--
+2,status,7,tmLoss,Timer,,,,,,,,,500 ms enabled,

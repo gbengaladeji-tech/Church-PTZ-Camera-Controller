@@ -1,0 +1,2 @@
+VERSION='OP7.0'
+SERVICE=False
