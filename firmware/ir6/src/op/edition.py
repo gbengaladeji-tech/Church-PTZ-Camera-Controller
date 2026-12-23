@@ -1,0 +1,2 @@
+VERSION='OP5.2'
+SERVICE=False

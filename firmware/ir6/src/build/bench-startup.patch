@@ -1,0 +1,81 @@
+diff --git a/ports/rp2/main.c b/ports/rp2/main.c
+index d6bf448..65dcbde 100644
+--- a/ports/rp2/main.c
++++ b/ports/rp2/main.c
+@@ -48,6 +48,8 @@
+ #include "mp_usbd.h"
+ 
+ #include "pico/stdlib.h"
++#include "hardware/gpio.h"
++#include "py/objlist.h"
+ #include "pico/binary_info.h"
+ #include "pico/unique_id.h"
+ #include "hardware/structs/rosc.h"
+@@ -84,6 +86,11 @@ int main(int argc, char **argv) {
+     SCB->SCR |= SCB_SCR_SEVONPEND_Msk;
+     #endif
+ 
++    // PCB-R4 transmitter permission must start low before the interpreter.
++    gpio_init(15);
++    gpio_put(15, false);
++    gpio_set_dir(15, GPIO_OUT);
++
+     pendsv_init();
+     soft_timer_init();
+ 
+@@ -161,7 +168,9 @@ int main(int argc, char **argv) {
+ 
+         // Initialise MicroPython runtime.
+         mp_init();
+-        mp_obj_list_append(mp_sys_path, MP_OBJ_NEW_QSTR(MP_QSTR__slash_lib));
++        // Ignore residual filesystem modules from a previous application image.
++        mp_sys_path = mp_obj_new_list(0, NULL);
++        mp_obj_list_append(mp_sys_path, MP_OBJ_NEW_QSTR(MP_QSTR__dot_frozen));
+ 
+         // Initialise sub-systems.
+         readline_init0();
+@@ -180,29 +189,12 @@ int main(int argc, char **argv) {
+         mod_network_lwip_init();
+         #endif
+ 
+-        // Execute _boot.py to set up the filesystem.
+-        #if MICROPY_VFS_FAT && MICROPY_HW_USB_MSC
+-        pyexec_frozen_module("_boot_fat.py", false);
+-        #else
+-        pyexec_frozen_module("_boot.py", false);
+-        #endif
+-
+-        // Execute user scripts.
+-        int ret = pyexec_file_if_exists("boot.py");
+-
+         #if MICROPY_HW_ENABLE_USBDEV
+         mp_usbd_init();
+         #endif
+ 
+-        if (ret & PYEXEC_FORCED_EXIT) {
+-            goto soft_reset_exit;
+-        }
+-        if (pyexec_mode_kind == PYEXEC_MODE_FRIENDLY_REPL && ret != 0) {
+-            ret = pyexec_file_if_exists("main.py");
+-            if (ret & PYEXEC_FORCED_EXIT) {
+-                goto soft_reset_exit;
+-            }
+-        }
++        // Mount without erasing and do not execute residual file scripts.
++        pyexec_frozen_module("banna_boot.py", false);
+ 
+         for (;;) {
+             if (pyexec_mode_kind == PYEXEC_MODE_RAW_REPL) {
+@@ -216,7 +208,11 @@ int main(int argc, char **argv) {
+             }
+         }
+ 
+-    soft_reset_exit:
++        // Assert TX inhibit before soft reset shutdown or interpreter restart.
++        gpio_init(15);
++        gpio_put(15, false);
++        gpio_set_dir(15, GPIO_OUT);
++
+         mp_printf(MP_PYTHON_PRINTER, "MPY: soft reboot\n");
+ 
+         // Hook for resetting anything immediately following a soft reset command.

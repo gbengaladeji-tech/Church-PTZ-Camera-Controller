@@ -1,0 +1,18 @@
+Firmware name,Module pin,GPIO,Native net
+cam1_tx,1,0,CAM1_TX
+cam1_rx,2,1,CAM1_RX
+cam2_tx,4,2,CAM2_TX
+cam2_rx,5,3,CAM2_RX
+display_tx,6,4,DISPLAY_TX
+display_rx,7,5,DISPLAY_RX
+cam3_tx,9,6,CAM3_TX
+cam3_rx,10,7,CAM3_RX
+cam4_tx,11,8,CAM4_TX
+cam4_rx,12,9,CAM4_RX
+clock,14,10,SHIFT_CLK
+load_n,15,11,LOAD_N
+input_data,16,12,INPUT_DATA
+rs_enable,20,15,RS_ENABLE
+pan_adc,31,26,PAN_ADC
+tilt_adc,32,27,TILT_ADC
+zoom_adc,34,28,ZOOM_ADC

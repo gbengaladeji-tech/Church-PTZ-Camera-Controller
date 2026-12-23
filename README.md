@@ -1,8 +1,8 @@
 # Church PTZ Camera Controller
 
 **Project started:** 2026-08-23
-**Current phase (2026-12-18):** Prototype quotation, mechanical fit preparation and independent engineering review
-**Prototype target:** January 24, 2027 (conditional planning target, not a release date)
+**Current phase (2026-12-22):** IR6 bench and manufacturing review. Hardware release is on hold.
+**Prototype target:** December 31, 2026 (conditional planning target, not a release date)
 **Goal:** Build a practical physical PTZ camera controller for real use by my church media team
 
 ## About This Project
@@ -39,7 +39,7 @@ Physical controls
   +-- presets
   +-- zoom / focus controls
   +-- speed / function controls
-  +-- STOP / lock
+  +-- STOP / lock (requirement, independent stop unresolved)
   +-- status display
   |
   v
@@ -60,7 +60,7 @@ W55RP20-EVB-PICO
 - The physical user interface has **CAM 1-10** selection buttons.
 - **CAM 1-4** are intended to map to the four physical RS-422 camera-control channels.
 - **CAM 5-10** are reserved as logical profiles for future network-controlled cameras.
-- CAM 5-10 must remain safely unassigned until compatible network-camera support is implemented and verified.
+- CAM 5-10 must remain unassigned as camera outputs. In the bench emulator C10 is temporary consent. Keep these profiles unavailable until compatible network-camera support is implemented and verified.
 - The Ethernet port is a real network connection and is electrically/logically separate from the dedicated RS-422 camera-control ports.
 
 ## What Has Already Been Proven
@@ -98,34 +98,21 @@ Keyboard / Xbox / Arduino
 
 **Important:** real RS-422 transmission to a church PTR-10/T has not yet been completed. The electrical interface, connector pinout, device mode, and first controlled hardware test still need to be verified.
 
-## Current Build Status — December 18, 2026
+## Current Build Status — December 22, 2026
 
-| Subsystem | Current engineering status |
+**Hold for independent review.** Do not order, flash, power, attach field wiring or drive cameras from this candidate. There is no independent stopping path. The original desktop demonstration above is separate from the target code.
+
+[Bench source, configuration site and tests](firmware/ir6/README.md) · [Build and recovery](firmware/ir6/Deployment.md) · [Service protocol](firmware/ir6/Service.md)
+
+| Subsystem | Evidence and open questions |
 | --- | --- |
-| MAIN carrier PCB | R4B review candidate; updated manufacturing details and power-margin review |
-| Left and right keypad PCBs | R3 review candidates; 28 switches and three encoder interfaces in total |
-| Enclosure | Original formed-metal RCA1 preserved; two editable economy candidates developed; further cost optimization underway |
-| Firmware | SRC4 target-integration source candidate; host regression tests completed; target build and hardware validation pending |
-| Display | Three-page physical-control/status interface and diagnostic behavior developed; hardware-specific compilation pending |
-| Mechanical prototype | Trial button caps fit; full-size unpowered enclosure fit study planned with dummy PCBs |
-| Manufacturing | All three PCB designs submitted for quotation, not production; professional assembly options being explored |
+| MAIN R4C and KEY-L/R R3A | Three digital KiCad checks clean. C16 via moved on MAIN. Electrical margin, availability and factory review remain open. |
+| Mechanical study | 1.60 mm board stack trial. Test caps were tried by the owner. Connector, harness and full enclosure checks are pending. |
+| W55RP20-EVB-PICO | DIAG5.1 and OP5.2 cross-compiled. 90 host tests and 48 emulated port sessions. No hardware claim. |
+| Display | P4 status pages use physical keys. The exact panel suffix and native Editor build are pending. |
+| Motion | A raw step check catches one fault. A slow fault can still command motion. Stop independence and camera qualification remain mandatory. |
 
-### Engineering progress and evidence
-
-- Three two-layer PCB candidates passed configured digital electrical and design-rule checks. The R4B review package records 17 digitally matched PCB mounting locations and independently regenerated manufacturing-layer comparisons.
-- The SRC4 development report records 33 new host tests, 112 inherited application tests, 15 display tests, and 18 diagnostic tests passing. These are reported software/simulation results, **not** evidence of compiled target firmware or successful camera operation.
-- Two editable mechanical enclosure candidates were developed to investigate lower manufacturing labour, fewer custom parts and simpler finishing. Final supplier pricing, structural verification and connector fit remain open.
-- The owner has physically tested trial button caps, received component samples and prepared quotation requests for the three boards. The next physical milestone is an unpowered full-size enclosure fit check using real controls, connectors and dimensionally accurate dummy PCBs.
-
-### What remains before manufacture or use
-
-Independent electrical and fabrication-process review, final manufacturing files, approved component selection, power and thermal qualification, target firmware compilation, physical fit testing and staged hardware commissioning are still required. An automated manufacturer quotation review is not electrical approval.
-
-**Not released for fabrication, powered testing or deployment.** No real-camera operation or completed physical prototype is claimed.
-
-AI-assisted CAD, electronics and software development are distinguished from the student's physical fit tests, supplier coordination, component sourcing, design decisions and future hands-on build and verification work.
-
-See the [December 18 project milestone](docs/MILESTONE_2026-12-18.md) for the next steps and the [September architecture milestone](docs/MILESTONE_2026-09-22.md) for earlier decisions.
+AI-assisted implementation and digital tests are distinct from the owner's requirements, design choices, sourcing and trial fit. See the [December 18 milestone](docs/MILESTONE_2026-12-18.md) and [September architecture](docs/MILESTONE_2026-09-22.md) for history.
 
 ## Version 1 Goals
 
