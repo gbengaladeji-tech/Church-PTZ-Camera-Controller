@@ -23,6 +23,7 @@ while read -r sha url;do
  tar -xf "$n.tgz" --strip-components=1 -C "$dest"
 done < "$D/Archives.lock"
 (cd vendor; git apply "$D/src/build/bench-startup.patch")
+(cd vendor; git apply "$D/src/build/explicit-board-module-order.patch")
 python3 "$D/src/build/web.py"
 bash "$D/src/build/make_target.sh" "$w/vendor" "$w/picotool" "$w/out"
 for v in DIAG7.0 OP7.0;do
