@@ -23,9 +23,10 @@ while read -r sha url;do
  tar -xf "$n.tgz" --strip-components=1 -C "$dest"
 done < "$D/Archives.lock"
 (cd vendor; git apply "$D/src/build/bench-startup.patch")
+(cd vendor; git apply "$D/src/build/explicit-board-module-order.patch")
 python3 "$D/src/build/web.py"
 bash "$D/src/build/make_target.sh" "$w/vendor" "$w/picotool" "$w/out"
-for v in DIAG7.0 OP7.0;do
+for v in DIAG7.0 OP7.1;do
  s=op; if [[ $v == DIAG* ]]; then s=diag; fi
  python3 "$D/verify_images.py" "$w/out/$s" "$v"
  sha=$(sha256sum "$w/out/$s/firmware.uf2" | cut -d" " -f1)

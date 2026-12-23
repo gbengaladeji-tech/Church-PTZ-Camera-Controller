@@ -5,7 +5,7 @@ from rp2 import PIO,StateMachine,asm_pio
 from pins import GPIO
 from visca_preview import DATAVIDEO,reference_packets
 from core import MAX_ACTIVE_SAMPLE_GAP_MS
-from engine4 import IntentEngine as Engine
+from witness import WitnessEngine as Engine
 from panel4 import Panel
 import settings4
 FDEBUG=0x50300008
@@ -100,7 +100,7 @@ def run(permit):
     h=Hardware(cfg)
     h.ports=[h.ports[r[0]-1] for r in profile[4]]
     try:
-        e=Engine(h,cfg,Panel(h.uart),False)
+        e=Engine(h,cfg,Panel(h.uart,wire_timing=True),False)
         timer=WDT(timeout=1000)
         origin=time.ticks_ms()
         elapsed=0

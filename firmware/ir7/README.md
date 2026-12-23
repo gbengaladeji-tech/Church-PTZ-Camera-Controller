@@ -1,28 +1,31 @@
-# Banna 1 · IR7 HOLD
+# Banna 1 • IR7.1 offline review
 
-This candidate is for review and computer simulation. Nothing is authorized for fabrication, power, deployment or camera motion. Keep the church installation separate. No device or head was tested. OP7.0 refuses arming, leaves PIO transmitters inactive and rejects hardware packet writes. There is no field override. MAIN R4D has a corresponding unpopulated isolation link. A physical independent stop at the far end remains mandatory.
+HOLD. No board, display, motor or camera was operated. No fabrication, deployment, upload or powered use is authorized. OP7.1 stays in observation mode, keeps transmit state machines inactive and refuses hardware writes. No device supplies a second joystick channel or an independently verified remote stop. The DIAG7.0 build is unchanged.
 
-## Run locally
+## Reproduce the digital tests
 
-Use Python 3.10 or later from this directory with assertions enabled.
+From this folder with Python 3.10 or newer and assertions enabled, run the following commands. The last command rewrites the synthetic result file in your working copy.
 
 ```sh
-python3 -B src/build/web.py
-python3 -B -m unittest discover -s src/tests -v
-python3 -B Drift_lab.py
-python3 -B replay.py
-python3 -B hold_capture.py
+python3 -B -m unittest discover -s src/tests
 python3 -B P5/verify_panel.py --candidate
-python3 -B P5/verify_panel.py --candidate P5/Synthetic_capture.csv
 python3 -B P5/test_identify.py
+python3 -B replay.py
+python3 -B dual_lab.py
 ```
 
-For the browser replay set CHROME to the Chromium executable, install Playwright and run `python3 -B browser.py`. The service and website exchange local test traffic. The physical service is restricted to an isolated maintenance link after review. See [service notes](Service.md) and [build details](Deployment.md).
+The 126 host tests include negative controls. An expected hazardous response in a reference model is a passing regression when it demonstrates the known limitation. The 48 replay sessions use software ports. The legacy Drift_lab.py and test_ir7.py intentionally retain earlier models. The public P5 checker skips the private artwork check. For the diagnostic UI, set CHROME to a local Chromium executable and run browser.py with Playwright installed. See Deployment.md and Service.md for the offline build and service boundary.
 
-## What the tests mean
+## Direction consent and fault injection
 
-IR6 rate screens rejected 12 large steps but 48 slow ramps demanded movement while C10 was held in the simulated rig. The IR7 host model requires a fresh second direction key after neutral consent. PRESET 1 through 6 represent pan minus, pan plus, tilt minus, tilt plus, zoom minus and zoom plus in the simulation. Admission requires 40 ms at centre. Unselected, simultaneous, changed or mismatched direction requests latch. There is a two-second consent limit. This deliberately limited test mapping is separate from normal preset operation.
+In the simulated controller, a fresh direction key follows neutral consent. The additional test fixture supplies an oppositely sloped position sample, sequence number, time and simulated external inhibit state. A missing, stale, malformed, reused or inconsistent sample latches a fault before routing. The assumed 384 count tolerance and 3 ms freshness window require measurement. They do not define an approved electrical interface.
 
-The new host model rejected all 60 unrequested ramps. A matching fault during explicit consent still looks like movement and a passing adverse test demonstrates that limitation. Both keys use the same shift chain. These controls cannot establish hardware independence. A terminal STOP in a double means an attempt only. A broken link, loss of power or stalled head could prevent a stop. Do not infer physical timing or braking from simulated results.
+In 60 ramps per profile, the IR7 single-input model made 48 wire requests during matching consent. IR7.1 made zero for an isolated A fault and zero for an isolated B fault, but 48 for complementary correlated faults. That last profile also represents plausible real motion. Shared mechanical failures, common supplies, reference shifts and a frozen controller can defeat these checks. Do not feed a copy of A into B on a device.
 
-The new service rechecks link presence before keeping a proposal and verifies the local confirmation deadline before saving. The P5 driver works by physical MENU and rejects P4 signatures. Its interface assets require the exact panel identity and a real Editor build. The host checker needs only the text fixtures. No third-party tools, native board files, device binaries, supplier or private records are published here.
+## Independent stop and display
+
+stop_review.py checks offline samples only. It requires reviewer-supplied limits, monotonic travel totalizers on all three axes, independent inhibit feedback and a moving baseline. It rejects missing evidence, commands after trip, immediate restart even before both feedbacks arrive, excess travel, time gaps and short observation. See src/tests/test_stop_review.py for synthetic data only. No proof of independence, braking, safe power loss or unsampled motion is inferred.
+
+OP hardware uses the stricter 9600 baud reply timing screen. Invalid clock order, an impossibly early reply, malformed text or a stale panel latch the link. Timed tests use a fake UART. Untimed protocol doubles deliberately bypass only the wire-time simulation. A valid same-page replay within the timing window can still look current. Exact device identification, native Editor compilation and physical UART testing remain open.
+
+Two source builds produced identical BIN and UF2 payloads for each edition. Build B explicitly pins the vendor module order used by build A, following the existing reproducibility branch. No target execution, flash or camera operation occurred.
