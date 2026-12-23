@@ -5,7 +5,7 @@ from rp2 import PIO,StateMachine,asm_pio
 from pins import GPIO
 from visca_preview import DATAVIDEO,reference_packets
 from core import MAX_ACTIVE_SAMPLE_GAP_MS
-from witness import WitnessEngine as Engine
+from diverse import DiverseEngine as Engine
 from panel4 import Panel
 import settings4
 FDEBUG=0x50300008

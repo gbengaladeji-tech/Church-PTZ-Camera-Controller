@@ -8,7 +8,7 @@ import service5 as s,profile5 as p,webpage
 assert (root/'web/index.html').read_bytes()==webpage.CONTENT
 class Stream(io.BytesIO):
     def recv(self,n):return self.read(min(n,96))
-s.status=lambda:['DIAG7.0','W55RP20 test double',0,48000,[12345,32111,17654],'7fffffffffff',[]]
+s.status=lambda:['DIAG8','W55RP20 test double',0,48000,[12345,32111,17654],'7fffffffffff',[]]
 host='192.168.55.2';url='http://'+host+'/'
 key='a'*32
 staged=[]
@@ -41,6 +41,8 @@ with sync_playwright() as a:
         tab.fill('#key',key);tab.click('#login');tab.wait_for_selector('#axes button')
         assert tab.evaluate('document.documentElement.scrollWidth<=innerWidth')
         tab.locator('#axes button').first.click();check(tab,"a00.value=='12345'")
+        check(tab,"drift.textContent.includes('samples 2')")
+        assert '0 / 0 / 0' in tab.locator('#drift').inner_text()
         tab.fill('#a00','');tab.fill('#s0','17')
         with tab.expect_download() as result:tab.click('#backup')
         body=result.value.path().read_bytes()

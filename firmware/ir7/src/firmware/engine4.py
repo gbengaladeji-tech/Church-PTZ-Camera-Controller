@@ -101,7 +101,7 @@ class Engine:
             elif self.links[o.selected].replies.pending is not None:link='WAIT'
             elif ts is not None:link='STALE' if self.last-ts>=1000 else 'REPLY <1s'
             link=o.selected+' '+link
-        return (('OP7.1 '+state, '%s   %s'%(o.selected or '--',o.speed),
+        return (('OP8 '+state, '%s   %s'%(o.selected or '--',o.speed),
                  'PTZ %d %d %d'%o.last_vector,'LINK '+link,
                  'PRESET '+self.local,'FOC %d IRIS %d LOCAL'%tuple(self.count)),
                 ('CAL / %d / %dms'%(self.cfg[2],self.cfg[4]),'RAW P %d'%self.raw[0],'RAW T %d'%self.raw[1],

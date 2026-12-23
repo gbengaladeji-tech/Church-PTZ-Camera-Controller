@@ -6,10 +6,10 @@ b{font-size:.77rem;letter-spacing:.08em;color:#c6f080}section{padding:18px 0;bor
 @media(max-width:650px){article,article.three{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:1.7rem}}
 </style>
 <header><div>PTZ Camera Controller <b>TX LOCKED</b></div></header>
-<main><section><h1>Bench configuration</h1><p>IR7 HOLD · Camera output is physically disconnected by design. Verify the board isolation before bench review. Isolated service only. A change needs a second check at the USB console.</p>
+<main><section><h1>Bench configuration</h1><p>IR8 HOLD · Software transmission disabled. Verify the board isolation before bench review. Isolated service only. A change needs a second check at the USB console.</p>
 <label>Session key from USB<input type="password" id="key" maxlength="32" autocomplete="off"></label><button id="login" class="primary">Read controller</button></section>
 <div id="editor" hidden>
-<section><h2>Diagnostics</h2><p id="readout"></p><button id="refresh">Sample inputs</button></section>
+<section><h2>Diagnostics</h2><p id="readout"></p><p id="drift" aria-live="polite"></p><p>One joystick sensor fitted in the design. Independent travel and external stop inputs are unavailable. A stable reading cannot verify either.</p><button id="refresh">Sample inputs</button></section>
 <section><h2>Controller link</h2><p>Private IPv4, fixed /24. A new address applies on the next service boot.</p><article class="three" id="network"></article></section>
 <section><h2>Camera assignments</h2><p>IP addresses are saved for planning. Assignments are for software simulation. This image cannot arm the transmitter. Use a unique port and IP for each camera.</p><div id="cams"></div></section>
 <section><h2>Joystick calibration</h2><p>With a supervised, disconnected rig, hold the indicated position and sample. Check values against repeat measurements. Never invent endpoints.</p><div id="axes"></div>
@@ -22,7 +22,7 @@ b{font-size:.77rem;letter-spacing:.08em;color:#c6f080}section{padding:18px 0;bor
 </div><output role="status" id="msg">Waiting for USB key</output></main>
 <script>
 const $=s=>document.getElementById(s),say=t=>$('msg').textContent=t;
-let cfg,adc;
+let cfg,adc,low,high,epoch,n=0;
 $('verify').onclick=async()=>{try{$('summary').textContent=await call('check',collect())}catch(e){$('summary').textContent=e.message}};
 $('editor').addEventListener('input',()=>$('summary').textContent='Edited. Check again.');
 function field(id,label,v,opts){
@@ -63,6 +63,10 @@ async function call(path,obj){
 }
 async function read(load){
  let [x,h,[v,b,r,m,raw,w,f]]=await call('state');adc=raw;
+ if(!Array.isArray(raw)||raw.length!==3||raw.some(a=>!Number.isInteger(a)||a<0||a>65535))throw Error('Invalid ADC response');
+ if(load||epoch!==r||!n){low=raw.slice();high=raw.slice();epoch=r;n=0}
+ n++;let span=raw.map((a,i)=>{low[i]=Math.min(low[i],a);high[i]=Math.max(high[i],a);return high[i]-low[i]});
+ $('drift').textContent='Manual samples '+n+' · Pan / tilt / zoom spans in counts '+span.join(' / ')+'. Reload to clear. No continuous monitoring.';
  $('readout').textContent=[v,b,'Reset '+r,m+' B free','ADC '+raw.join(' / '),'Scan '+w,'Tie faults '+(f.join(',')||'none'),h].join(' · ');
  if(load)draw(x);say('Read complete. TX locked.')
 }

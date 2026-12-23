@@ -26,7 +26,7 @@ done < "$D/Archives.lock"
 (cd vendor; git apply "$D/src/build/explicit-board-module-order.patch")
 python3 "$D/src/build/web.py"
 bash "$D/src/build/make_target.sh" "$w/vendor" "$w/picotool" "$w/out"
-for v in DIAG7.0 OP7.1;do
+for v in DIAG8 OP8;do
  s=op; if [[ $v == DIAG* ]]; then s=diag; fi
  python3 "$D/verify_images.py" "$w/out/$s" "$v"
  sha=$(sha256sum "$w/out/$s/firmware.uf2" | cut -d" " -f1)

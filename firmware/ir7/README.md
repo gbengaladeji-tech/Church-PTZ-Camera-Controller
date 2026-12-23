@@ -1,31 +1,26 @@
-# Banna 1 • IR7.1 offline review
+# IR8 • offline firmware review • HOLD
 
-HOLD. No board, display, motor or camera was operated. No fabrication, deployment, upload or powered use is authorized. OP7.1 stays in observation mode, keeps transmit state machines inactive and refuses hardware writes. No device supplies a second joystick channel or an independently verified remote stop. The DIAG7.0 build is unchanged.
+The existing firmware/ir7 directory on the IR8 review branch contains the IR8 continuation to preserve history and the build paths. Do not flash, deploy, energize, bridge R90 or attach cameras. OP8 enters observation with GP15 low and raises on hardware writes. DIAG8 has no motion transport. The board has one stick path. No second reading, shaft instrument or independent shutdown has been fitted.
 
-## Reproduce the digital tests
-
-From this folder with Python 3.10 or newer and assertions enabled, run the following commands. The last command rewrites the synthetic result file in your working copy.
+Run with Python 3.10 or later and assertions enabled from this directory. Use a disposable copy.
 
 ```sh
 python3 -B -m unittest discover -s src/tests
+python3 -B fault8.py
+python3 -B lease8.py
+python3 -B replay.py
 python3 -B P5/verify_panel.py --candidate
 python3 -B P5/test_identify.py
-python3 -B replay.py
-python3 -B dual_lab.py
+python3 -B src/build/web.py
+python3 -B browser.py
 ```
 
-The 126 host tests include negative controls. An expected hazardous response in a reference model is a passing regression when it demonstrates the known limitation. The 48 replay sessions use software ports. The legacy Drift_lab.py and test_ir7.py intentionally retain earlier models. The public P5 checker skips the private artwork check. For the diagnostic UI, set CHROME to a local Chromium executable and run browser.py with Playwright installed. See Deployment.md and Service.md for the offline build and service boundary.
+Browser tests use Playwright, CHROME and local doubles. Private background verification may skip on a public checkout. See Deployment.md for the pinned offline rebuild. The service page now displays the span of manual samples for each axis. Reload to clear. Samples do not form a continuous capture or an independent reference.
 
-## Direction consent and fault injection
+## What the tests mean
 
-In the simulated controller, a fresh direction key follows neutral consent. The additional test fixture supplies an oppositely sloped position sample, sequence number, time and simulated external inhibit state. A missing, stale, malformed, reused or inconsistent sample latches a fault before routing. The assumed 384 count tolerance and 3 ms freshness window require measurement. They do not define an approved electrical interface.
+The old WitnessEngine and dual_lab.py remain as controls. With fresh matching direction consent, 48 of 60 synthetic A+B drift ramps produce a request in that model. DiverseEngine requires a separate, timestamped estimate of actual shaft position in common calibrated units. Travel evidence expires, must agree with both channels within 192 counts and share their neutral and signed state. Sequence continuity, power, inhibit and link evidence are required. Trial thresholds have no hardware basis. The board does not provide the interface and may never derive travel evidence from either input.
 
-In 60 ramps per profile, the IR7 single-input model made 48 wire requests during matching consent. IR7.1 made zero for an isolated A fault and zero for an isolated B fault, but 48 for complementary correlated faults. That last profile also represents plausible real motion. Shared mechanical failures, common supplies, reference shifts and a frozen controller can defeat these checks. Do not feed a copy of A into B on a device.
+On an independent neutral reference, the paired fault produces 0 of 60 requests. A genuine moving fixture produces 48 of 60. An all-channel coherent fault with identical values also produces 48 of 60. The same 12 steep ramps are rejected in both cases. This is a known blind spot and nuisance rejection, not an adequate safety function. Running a script successfully means its assertions matched these predictions.
 
-## Independent stop and display
-
-stop_review.py checks offline samples only. It requires reviewer-supplied limits, monotonic travel totalizers on all three axes, independent inhibit feedback and a moving baseline. It rejects missing evidence, commands after trip, immediate restart even before both feedbacks arrive, excess travel, time gaps and short observation. See src/tests/test_stop_review.py for synthetic data only. No proof of independence, braking, safe power loss or unsampled motion is inferred.
-
-OP hardware uses the stricter 9600 baud reply timing screen. Invalid clock order, an impossibly early reply, malformed text or a stale panel latch the link. Timed tests use a fake UART. Untimed protocol doubles deliberately bypass only the wire-time simulation. A valid same-page replay within the timing window can still look current. Exact device identification, native Editor compilation and physical UART testing remain open.
-
-Two source builds produced identical BIN and UF2 payloads for each edition. Build B explicitly pins the vendor module order used by build A, following the existing reproducibility branch. No target execution, flash or camera operation occurred.
+lease8.py models a second clock, two series permissions, freshness and restart inhibition. A healthy heartbeat from bad software or two welded elements can defeat the model. No iteration measures real stopping time. stop_review.py checks offline trace structure against externally approved limits. It cannot establish those limits, device independence or motion between samples. No product safety claim follows from these tests.

@@ -15,10 +15,10 @@ def verify(folder,version):
     assert b'W55RP20-EVB-Pico with RP2040' in raw
     assert version.encode() in raw
     shared='banna_boot pins core diag_volume diag_config profile5 edition'.split()
-    op='witness engine4 board4 settings4 panel4 camera_link guard routed_control visca_preview'.split()
+    op='diverse witness engine4 board4 settings4 panel4 camera_link guard routed_control visca_preview'.split()
     diag=['service5','webpage']
-    assert version in ('DIAG7.0','OP7.1')
-    extra,exclude=(op,diag) if version=='OP7.1' else (diag,op)
+    assert version in ('DIAG8','OP8')
+    extra,exclude=(op,diag) if version=='OP8' else (diag,op)
     for module in shared+extra:assert (module+'.py').encode() in raw,module
     for module in exclude:assert (module+'.py').encode() not in raw,module
     uf=path.with_suffix('.uf2').read_bytes()
@@ -38,6 +38,6 @@ def verify(folder,version):
 if len(sys.argv)==3:
     verify(Path(sys.argv[1]),sys.argv[2])
 elif len(sys.argv)==1:
-    for v in ('OP7.1','DIAG7.0'):verify(Path(__file__).resolve().parent/v/'artifacts',v)
+    for v in ('OP8','DIAG8'):verify(Path(__file__).resolve().parent/v/'artifacts',v)
 else:
-    raise SystemExit('verify_images.py [build_dir OP7.1]')
+    raise SystemExit('verify_images.py [build_dir OP8]')
