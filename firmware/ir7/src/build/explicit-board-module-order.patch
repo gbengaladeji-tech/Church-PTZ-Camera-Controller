@@ -1,0 +1,12 @@
+diff --git a/ports/rp2/boards/manifest.py b/ports/rp2/boards/manifest.py
+--- a/ports/rp2/boards/manifest.py
++++ b/ports/rp2/boards/manifest.py
+@@ -1,4 +1,7 @@
+-freeze("$(PORT_DIR)/modules")
++# Preserve the module sequence observed in the archived IR7 image.
++# Explicit order avoids filesystem-dependent os.walk enumeration.
++# Build-only change: same three vendor modules, no operational logic changed.
++freeze("$(PORT_DIR)/modules", ("_boot_fat.py", "rp2.py", "_boot.py"))
+ include("$(MPY_DIR)/extmod/asyncio")
+ require("onewire")
+ require("ds18x20")
