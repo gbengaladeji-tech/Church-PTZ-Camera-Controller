@@ -14,7 +14,7 @@ def status():
     from pins import INPUT
     stuck=[i for i,n in enumerate(INPUT) if n.startswith('SPARE_TIE_') and ((w>>i)&1)!=int(n.endswith('HIGH'))]
     gc.collect()
-    return [edition.VERSION,'W55RP20-EVB-PICO / R4D / physical TX locked',reset_cause(),gc.mem_free(),[ADC(i).read_u16() for i in (26,27,28)],'%012x'%w,stuck]
+    return [edition.VERSION,'W55RP20-EVB-PICO / PCB unverified / software TX locked',reset_cause(),gc.mem_free(),health_snapshot(g,lambda:[ADC(i).read_u16() for i in (26,27,28)]),'%012x'%w,stuck]
 def request(sock):
     b=b''
     while b'\r\n\r\n' not in b:
@@ -58,7 +58,7 @@ def dispatch(req,key,host,cfg,health):
     if m==b'POST' and h.get(b'content-type')==b'application/json' and h.get(b'origin')==b'http://'+host:
         if path==b'/check':
             x=prof.parse(b)
-            report='Valid. No changes staged. IR7 hardware TX disabled. '
+            report='Valid. No changes staged. DIAG8.1 software TX locked. '
             report+=('Calibration absent. ' if not x[5] else 'Calibration format valid. ')
             report+='Serial emulator assignments complete. ' if all(r[2]==1 for r in x[4]) else 'OP locked by protocol. '
             report+=' '.join('C%d>P%d@%d'%(i+1,r[0],r[3]) for i,r in enumerate(x[4]))
@@ -75,6 +75,15 @@ def reply(c,mime,data,code='200 OK'):
     for i in range(0,len(data),1024):
         part=data[i:i+1024]
         if c.write(part)!=len(part):raise OSError('short response')
+def health_snapshot(read_gate,read_axes):
+    if read_gate():
+        raise RuntimeError('inhibit before ADC')
+    samples=read_axes()
+    if read_gate():
+        raise RuntimeError('inhibit after ADC')
+    if type(samples) not in (list,tuple) or len(samples)!=3 or any(type(v)!=int or not 0<=v<=65535 for v in samples):
+        raise ValueError('ADC record')
+    return samples
 def start():
     import machine,network,socket,select,sys
     from machine import Pin

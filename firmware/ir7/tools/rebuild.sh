@@ -26,10 +26,17 @@ done < "$D/Archives.lock"
 (cd vendor; git apply "$D/src/build/explicit-board-module-order.patch")
 python3 "$D/src/build/web.py"
 bash "$D/src/build/make_target.sh" "$w/vendor" "$w/picotool" "$w/out"
-for v in DIAG8 OP8;do
+for v in DIAG8.1 OP8.1;do
  s=op; if [[ $v == DIAG* ]]; then s=diag; fi
  python3 "$D/verify_images.py" "$w/out/$s" "$v"
  sha=$(sha256sum "$w/out/$s/firmware.uf2" | cut -d" " -f1)
- grep -Fx "$sha  $v" "$D/Expected_UF2.txt"
+ printf '%s  %s\n' "$sha" "$v" >> "$w/candidate-hashes.txt"
+ if grep -qE "^[a-f0-9]{64}  " "$D/Expected_UF2.txt"; then
+   grep -Fx "$sha  $v" "$D/Expected_UF2.txt"
+ else
+   echo "UNPINNED candidate. Compare both clean builds. HOLD." >&2
+ fi
  if [ -e "$D/$v/artifacts/firmware.uf2" ];then cmp "$D/$v/artifacts/firmware.uf2" "$w/out/$s/firmware.uf2";fi
 done
+# Keep an unpinned local build from ever being reported as a verified target.
+grep -qE '^[a-f0-9]{64}  ' "$D/Expected_UF2.txt" || exit 3

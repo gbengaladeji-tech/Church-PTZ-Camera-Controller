@@ -50,7 +50,9 @@ class Port:
         return data
     # No command, including a STOP, may be sent through this hardware build.
     def write(self,data):
-        raise OSError('IR7 TX prohibited')
+        self.hw.off()
+        self.hw.cancel()
+        raise OSError('OP8.1 TX prohibited')
     def final_stop(self,address):
         return False
 
@@ -81,16 +83,28 @@ class Hardware:
     def off(self):self.gate(0)
     def on(self):
         self.off()
-        raise RuntimeError('IR7 TX prohibited')
+        self.cancel()
+        raise RuntimeError('OP8.1 TX prohibited')
     def cancel(self):
         for p in self.ports:
             p.tx.active(0)
             p.rx.active(0)
 started=False
+def check_observer(hw,engine):
+    # An observer must never request a gate, even if readback agrees.
+    if engine.permit or engine.enabled or hw.sense():
+        hw.off()
+        hw.cancel()
+        raise RuntimeError('OBSERVATION INHIBIT')
+    for p in hw.ports:
+        if p.tx.active() or p.tx.tx_fifo():
+            hw.off()
+            hw.cancel()
+            raise RuntimeError('TX STATE')
 def run(permit):
     global started
     Pin(15,Pin.OUT,value=0)
-    if permit is not False:raise RuntimeError("IR7 observation only")
+    if permit is not False:raise RuntimeError("OP8.1 observation only")
     if started:raise RuntimeError('cold restart required')
     started=True
     Pin(15,Pin.OUT,value=0)
@@ -106,6 +120,7 @@ def run(permit):
         elapsed=0
         previous=None
         while True:
+            check_observer(h,e)
             h.scanned=time.ticks_us()
             w,a=h.scan()
             op=e.session.operator
@@ -117,7 +132,7 @@ def run(permit):
             elapsed+=time.ticks_diff(stamp,origin)
             origin=stamp
             e.tick(elapsed,w,a)
-            if e.enabled!=h.sense():raise RuntimeError('GP15 feedback')
+            check_observer(h,e)
             timer.feed()
     finally:
         h.off()

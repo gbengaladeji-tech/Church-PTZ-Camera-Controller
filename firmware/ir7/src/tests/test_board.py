@@ -14,7 +14,9 @@ class Pin:
 class SM:
     def __init__(self,id,*args,**kwargs):
         self.id=id;self.words=[]
-    def active(self,b):self.act=b
+    def active(self,b=None):
+        if b is None:return self.act
+        self.act=b
     def tx_fifo(self):return len(self.words)
     rx_fifo=tx_fifo
     def put(self,w):self.words.append(w)
