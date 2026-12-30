@@ -1,4 +1,4 @@
-# W55RP20-EVB-PICO · IR8.1 build and verification
+# W55RP20-EVB-PICO · IR9 build and verification
 
 HOLD. Do not flash a controller. Never connect USB and DC simultaneously. The build itself needs no hardware. GPIO15 defaults low. OP has no working board transmitter. DIAG has no camera transport. Both are candidates for independent review only. The archived IR6 build remains separate and must never be used to bypass these restrictions.
 
@@ -15,8 +15,8 @@ source "$work/toolchain/activate"
 for build in a b; do
   bash tools/rebuild.sh "$work/$build" || { result=$?; [ "$result" = 3 ] && [ -s "$work/$build/candidate-hashes.txt" ] || exit 1; }
   test "$(wc -l < "$work/$build/candidate-hashes.txt")" = 2 || exit 1
-  python3 -B verify_images.py "$work/$build/out/op" OP8.1 || exit 1
-  python3 -B verify_images.py "$work/$build/out/diag" DIAG8.1 || exit 1
+  python3 -B verify_images.py "$work/$build/out/op" OP9 || exit 1
+  python3 -B verify_images.py "$work/$build/out/diag" DIAG9 || exit 1
 done
 for build in op diag; do
   for ext in bin uf2; do

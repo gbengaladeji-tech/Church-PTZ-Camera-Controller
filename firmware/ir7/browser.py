@@ -8,7 +8,7 @@ import service5 as s,profile5 as p,webpage
 assert (root/'web/index.html').read_bytes()==webpage.CONTENT
 class Stream(io.BytesIO):
     def recv(self,n):return self.read(min(n,96))
-s.status=lambda:['DIAG8.1','W55RP20 test double',0,48000,[12345,32111,17654],'7fffffffffff',[]]
+s.status=lambda:['DIAG9','W55RP20 test double',0,48000,[12345,32111,17654],'7fffffffffff',[]]
 host='192.168.55.2';url='http://'+host+'/'
 key='a'*32
 staged=[]
@@ -49,8 +49,8 @@ with sync_playwright() as a:
         tab.fill('#s0','21')
         tab.set_input_files('#file',{'name':'copy.json','mimeType':'application/json','buffer':body})
         check(tab,"s0.value=='17'")
-        tab.fill('#ip0',host);tab.click('#save');check(tab,"msg.textContent.includes('Rejected')")
-        tab.fill('#ip0','192.168.55.11');tab.click('#verify');check(tab,"summary.textContent.includes('DIAG8.1 software TX locked')")
+        tab.fill('#ip0',host);tab.click('#save');check(tab,"msg.textContent.includes('unique')")
+        tab.fill('#ip0','192.168.55.11');tab.click('#verify');check(tab,"summary.textContent.includes('DIAG9 software TX locked')")
         tab.fill('#ip0','192.168.55.11');tab.click('#save');check(tab,"msg.textContent.includes('USB confirmation')")
         assert staged[-1][8][0]==17
         tab.fill('#key',key);tab.click('#login');tab.wait_for_selector('#reset');tab.click('#reset')

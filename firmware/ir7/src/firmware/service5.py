@@ -58,7 +58,7 @@ def dispatch(req,key,host,cfg,health):
     if m==b'POST' and h.get(b'content-type')==b'application/json' and h.get(b'origin')==b'http://'+host:
         if path==b'/check':
             x=prof.parse(b)
-            report='Valid. No changes staged. DIAG8.1 software TX locked. '
+            report='Valid. No changes staged. DIAG9 software TX locked. '
             report+=('Calibration absent. ' if not x[5] else 'Calibration format valid. ')
             report+='Serial emulator assignments complete. ' if all(r[2]==1 for r in x[4]) else 'OP locked by protocol. '
             report+=' '.join('C%d>P%d@%d'%(i+1,r[0],r[3]) for i,r in enumerate(x[4]))

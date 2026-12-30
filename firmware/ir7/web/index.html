@@ -2,27 +2,58 @@
 <title>PTZ Camera Controller · Service</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f4f0;color:#191e1d;font:16px/1.45 system-ui,sans-serif}main,header div{max-width:850px;margin:auto;padding:18px}header{background:#18211e;color:white}header div{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:650}
-b{font-size:.77rem;letter-spacing:.08em;color:#c6f080}section{padding:18px 0;border-bottom:1px solid #b9c0b8}h1,h2{margin:4px 0 8px;line-height:1.15;letter-spacing:-.03em}h2{font-size:1.25rem}p{margin:.6em 0;color:#454f4c}button,input,select{font:inherit;max-width:100%;padding:10px;border:1px solid #89918d;border-radius:5px;background:white;color:inherit}button{font-weight:620;cursor:pointer;margin:5px 4px 5px 0}button.primary{background:#1b382e;color:white}input,select{width:100%;min-width:0;display:block;margin-top:4px}label{font-size:.88rem;display:block;min-width:0}label input,label select{font-size:1rem}article{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 14px}article.three{grid-template-columns:repeat(3,minmax(0,1fr))}small{font-weight:bold}output{position:sticky;bottom:0;padding:12px;background:#e6edc9;display:block;white-space:pre-line}#readout{overflow-wrap:anywhere}#reset{color:#8b241e}
+b{font-size:.77rem;letter-spacing:.08em;color:#c6f080}section{padding:18px 0;border-bottom:1px solid #b9c0b8}h1,h2{margin:4px 0 8px;line-height:1.15;letter-spacing:-.03em}h2{font-size:1.25rem}p{margin:.6em 0;color:#454f4c}button,input,select{font:inherit;max-width:100%;padding:10px;border:1px solid #89918d;border-radius:5px;background:white;color:inherit}button{font-weight:620;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.5;cursor:default}#cams article{grid-template-columns:1.3fr .7fr 1.3fr 1.2fr .7fr}@media(max-width:760px){#cams article{grid-template-columns:1fr 1fr}}button.primary{background:#1b382e;color:white}input,select{width:100%;min-width:0;display:block;margin-top:4px}label{font-size:.88rem;display:block;min-width:0}label input,label select{font-size:1rem}article{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 14px}article.three{grid-template-columns:repeat(3,minmax(0,1fr))}small{font-weight:bold}output{position:sticky;bottom:0;padding:12px;background:#e6edc9;display:block;white-space:pre-line}#readout{overflow-wrap:anywhere}#reset{color:#8b241e}
 @media(max-width:650px){article,article.three{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:1.7rem}}
 </style>
 <header><div>PTZ Camera Controller <b>TX LOCKED</b></div></header>
-<main><section><h1>Bench configuration</h1><p>IR8.1 HOLD · Software transmission disabled. Verify the board isolation before bench review. Isolated service only. A change needs a second check at the USB console.</p>
-<label>Session key from USB<input type="password" id="key" maxlength="32" autocomplete="off"></label><button id="login" class="primary">Read controller</button></section>
+<main><section><h1>Bench configuration</h1><p>IR9 HOLD · Software transmission disabled. Verify the board isolation before bench review. Isolated service only. A change needs a second check at the USB console.</p>
+<label>Session key from USB<input type="password" id="key" maxlength="32" autocomplete="off"></label><button id="demo">Try simulated inputs</button> <button id="login" class="primary">Read controller</button></section>
 <div id="editor" hidden>
 <section><h2>Diagnostics</h2><p id="readout"></p><p id="drift" aria-live="polite"></p><p>One joystick sensor fitted in the design. Independent travel and external stop inputs are unavailable. A stable reading cannot verify either.</p><button id="refresh">Sample inputs</button></section>
 <section><h2>Controller link</h2><p>Private IPv4, fixed /24. A new address applies on the next service boot.</p><article class="three" id="network"></article></section>
-<section><h2>Camera assignments</h2><p>IP addresses are saved for planning. Assignments are for software simulation. This image cannot arm the transmitter. Use a unique port and IP for each camera.</p><div id="cams"></div></section>
+<section><h2>Camera assignments</h2><p>IP addresses are saved for planning. Assignments are for software simulation. This image cannot arm the transmitter. Use a unique port and IP for each camera.</p><p>Names stay in this browser session and the backup. Only the numbered profile goes to the controller. Camera links are never probed.</p><div id="cams"></div></section>
 <section><h2>Joystick calibration</h2><p>With a supervised, disconnected rig, hold the indicated position and sample. Check values against repeat measurements. Never invent endpoints.</p><div id="axes"></div>
 <p>Dead zone is in thousandths of full ADC range. Sensitivity scales travel. Both can reduce response.</p><article id="caps" class="three"></article></section>
-<section><h2>Before saving</h2><p id="summary" aria-live="polite"></p><button id="verify">Check profile on controller</button></section>
+<section><h2>Before saving</h2><p id="summary" aria-live="polite"></p><button id="verify">Check profile</button></section>
 <section><h2>Preset references</h2><p>Map buttons to unique slot numbers for local display only. Recall and write remain locked.</p><article id="presets"></article></section>
-<section><h2>Backup and recovery</h2><p>Backup includes the current edits. Import loads a preview only. Review the entire record at USB before confirming.</p>
-<button id="backup">Export JSON</button><label>Load a backup<input type="file" id="file" accept=".json"></label>
+<section><h2>Backup and recovery</h2><p>Export includes the current edits. Discard restores the last read with default names. Reload to exit simulation. Import loads a preview only. Review the entire record at USB before confirming.</p>
+<button id="undo">Discard edits</button> <button id="backup">Export JSON</button><label>Load a backup<input type="file" id="file" accept=".json"></label>
 <button class="primary" id="save">Stage settings</button><button id="reset">Stage factory reset</button></section>
 </div><output role="status" id="msg">Waiting for USB key</output></main>
 <script>
 const $=s=>document.getElementById(s),say=t=>$('msg').textContent=t;
-let cfg,adc,low,high,epoch,n=0;
+let cfg,adc,low,high,epoch,n=0,demo=false,original,originalNames;
+const defaults=()=>[1,2,3,4].map(i=>'Camera '+i);
+function labels(a){
+ if(!Array.isArray(a)||a.length!==4||a.some(v=>typeof v!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,23}$/.test(v)||v!==v.trim())||new Set(a.map(v=>v.toLowerCase())).size!==4)throw Error('Use four distinct names, 1 to 24 letters, digits, spaces, dots, underscores or dashes.');
+ return a
+}
+function namesNow(){return labels([0,1,2,3].map(i=>$('name'+i).value))}
+function valid(x){
+ const len=(a,n)=>Array.isArray(a)&&a.length===n;
+ const num=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+ const ip=v=>{
+  if(typeof v!=='string')return false;
+  let a=v.split('.'),[u,w,,l]=a.map(Number);
+  return a.length===4&&a.every(k=>String(+k)===k&&num(+k,0,255))&&l>0&&l<255&&(u===10||u===192&&w===168||u===172&&w>=16&&w<=31)
+ };
+ if(!len(x,10)||x[0]!==5||!ip(x[1])||![9600,19200,38400].includes(x[2])||!num(x[3],50,500))throw Error('Check v5, private service IP, baud and timeout.');
+ if(!len(x[4],4)||x[4].some(r=>!len(r,4)||!num(r[0],1,4)||!ip(r[1])||!num(r[2],0,2)||!num(r[3],1,7))||new Set(x[4].map(r=>r[0])).size!==4||new Set([x[1],...x[4].map(r=>r[1])]).size!==5)throw Error('Use one unique port and private IP per camera. Check the unit address.');
+ if(!len(x[6],3)||x[6].some(v=>!num(v,35,100))||!len(x[7],3)||x[7].some(v=>!num(v,25,100))||!len(x[8],3)||x[8].some((v,i)=>!num(v,1,[30,65,100][i])||(i>0&&v<=x[8][i-1])))throw Error('Check dead zones, gain and increasing speed limits.');
+ if(x[5]!==null&&(!len(x[5],3)||x[5].some((r,i)=>!len(r,3)||r.some(v=>!num(v,0,65535))||r[0]<=.08*65535||r[2]>=.88*65535||Math.min(r[1]-r[0],r[2]-r[1])*1000<=(x[6][i]+20)*65535)))throw Error('Check all low, centre and high values and span.');
+ if(!len(x[9],12)||x[9].some(v=>!num(v,1,50))||new Set(x[9]).size!==12)throw Error('Use twelve unique preset numbers from 1 to 50.');
+ return x
+}
+function restore(v){
+ if(Array.isArray(v))return [valid(v),defaults()];
+ if(!v||v.format!=='IR9' ||Object.keys(v).sort().join(',')!=='format,names,profile')throw Error('Invalid backup format');
+ return [valid(v.profile),labels(v.names)]
+}
+function link(v){return ['Disabled','Serial assigned / offline','IP plan / offline'][v]}
+function fixture(){
+ return [[5,'192.168.55.2',9600,200,[1,2,3,4].map(i=>[i,'192.168.55.'+(10+i),0,1]),null,[40,40,40],[80,80,80],[20,45,70],Array.from({length:12},(_,i)=>i+1)],'simulated only',['DIAG9 DEMO','No hardware connected',0,48000,[32000,32100,32200],'ffffffffffff',[]]]
+}
+
 $('verify').onclick=async()=>{try{$('summary').textContent=await call('check',collect())}catch(e){$('summary').textContent=e.message}};
 $('editor').addEventListener('input',()=>$('summary').textContent='Edited. Check again.');
 function field(id,label,v,opts){
@@ -37,11 +68,12 @@ function row(where,txt,fields){
  name.textContent=txt;box.append(...fields);$(where).append(name,box);return box
 }
 const names=['Pan','Tilt','Zoom'];
-function draw(x){
+function draw(x,aliases=defaults()){
+ valid(x); labels(aliases);
  if(!Array.isArray(x)||x.length!==10||x[0]!==5||x[4].length!==4||x[9].length!==12)throw Error('Use a v5 profile');
  for(let t of ['network','cams','axes','caps','presets'])$(t).replaceChildren();
  $('network').append(field('host','Service IP',x[1],'ip'),field('rate','Baud',x[2],[9600,19200,38400].map(v=>[v,v])),field('wait','Reply limit (ms)',x[3]));
- x[4].forEach(([p,a,m,u],i)=>row('cams','CAM '+(i+1),[field('p'+i,'Port',p),field('ip'+i,'Camera IP',a,'ip'),field('m'+i,'Protocol',m,[[0,'Off'],[1,'Serial VISCA'],[2,'IP · plan only']]),field('u'+i,'Unit 1–7',u)]));
+ x[4].forEach(([p,a,m,u],i)=>row('cams','CAM '+(i+1)+' / '+link(m),[field('name'+i,'Display name',aliases[i],'ip'),field('p'+i,'Port',p),field('ip'+i,'Camera IP',a,'ip'),field('m'+i,'Protocol',m,[[0,'Off'],[1,'Serial VISCA'],[2,'IP · plan only']]),field('u'+i,'Unit 1–7',u)]));
  names.forEach((name,i)=>{
  let b=row('axes',name,['Low','Centre','High'].map((v,j)=>field('a'+i+j,v,x[5]?.[i]?.[j])));
  let choose=field('pick'+i,'Capture',0,[[0,'Low'],[1,'Centre'],[2,'High']]);
@@ -58,7 +90,14 @@ function collect(){
  return [5,$('host').value,n('rate'),n('wait'),[0,1,2,3].map(i=>[n('p'+i),$('ip'+i).value,n('m'+i),n('u'+i)]),a.flat().every(v=>v==='')?null:names.map((_,i)=>arr('a'+i)),arr('d'),arr('g'),arr('s'),arr('t',12)]
 }
 async function call(path,obj){
- let r=await fetch('/'+path,{method:obj?'POST':'GET',headers:{'X-Session':$('key').value.trim(),'Content-Type':'application/json'},body:obj?JSON.stringify(obj):undefined});
+ if(demo){
+  if(path==='state')return fixture();
+  if(path==='check'){valid(obj);return 'Local checks passed. Simulated mode only.'}
+  throw Error('Demo cannot stage or reset.')
+ }
+ if(location.protocol==='file:')throw Error('Open simulated inputs for offline review.');
+ if(obj&&path!=='reset'){valid(obj);namesNow()}
+ let r=await fetch('/'+path,{method:obj?'POST':'GET',signal:AbortSignal.timeout(5000),headers:{'X-Session':$('key').value.trim(),'Content-Type':'application/json'},body:obj?JSON.stringify(obj):undefined});
  if(!r.ok)throw Error('Rejected. Check key, addresses, ranges and calibration.');return obj?r.text():r.json()
 }
 async function read(load){
@@ -68,11 +107,14 @@ async function read(load){
  n++;let span=raw.map((a,i)=>{low[i]=Math.min(low[i],a);high[i]=Math.max(high[i],a);return high[i]-low[i]});
  $('drift').textContent='Manual samples '+n+' · Pan / tilt / zoom spans in counts '+span.join(' / ')+'. Reload to clear. No continuous monitoring.';
  $('readout').textContent=[v,b,'Reset '+r,m+' B free','ADC '+raw.join(' / '),'Scan '+w,'Tie faults '+(f.join(',')||'none'),h].join(' · ');
- if(load)draw(x);say('Read complete. TX locked.')
+ if(load){original=valid(x);originalNames=defaults();draw(x);$('save').disabled=$('reset').disabled=demo}
+ say((demo?'SIMULATION / ':'')+(f.length?'Tie faults on bits '+f.join(', ')+'. Stop and investigate.':'Read complete. TX locked.'))
 }
 const wrap=fn=>async()=>{try{await fn()}catch(e){say(e.message)}};
+$('demo').onclick=wrap(async()=>{demo=true;$('key').value='';$('login').disabled=true;await read(true)});
+$('undo').onclick=wrap(()=>{draw(original,originalNames);say('Last read restored. No writes.')});
 $('login').onclick=wrap(()=>read(true));$('refresh').onclick=wrap(()=>read(false));
-$('backup').onclick=wrap(()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(collect())],{type:'application/json'}));a.download='ptz-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
-$('file').onchange=wrap(async()=>{let f=$('file').files[0];if(!f||f.size>768)throw Error('Invalid backup size');draw(JSON.parse(await f.text()));say('Local preview only. Check all fields.')});
+$('backup').onclick=wrap(()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'IR9',names:namesNow(),profile:valid(collect())})],{type:'application/json'}));a.download='ptz-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('file').onchange=wrap(async()=>{let f=$('file').files[0];if(!f||f.size>1500)throw Error('Invalid backup size');draw(...restore(JSON.parse(await f.text())));say('Local preview only. Check all fields.')});
 for(let id of ['save','reset'])$(id).onclick=wrap(async()=>{let reset=id==='reset';if(!confirm(reset?'Stage defaults and clear joystick calibration?':'Stage this profile and close the service session?'))return;let result=await call(reset?'reset':'stage',reset?[]:collect());$('editor').hidden=true;$('key').value='';say(result)});
 </script></html>

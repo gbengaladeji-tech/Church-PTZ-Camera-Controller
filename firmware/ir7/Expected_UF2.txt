@@ -1,1 +1,1 @@
-# HOLD. No verified target hashes for OP8.1 or DIAG8.1.
+# HOLD. No verified target hashes for OP9 or DIAG9.

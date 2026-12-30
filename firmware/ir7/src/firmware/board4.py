@@ -52,7 +52,7 @@ class Port:
     def write(self,data):
         self.hw.off()
         self.hw.cancel()
-        raise OSError('OP8.1 TX prohibited')
+        raise OSError('OP9 TX prohibited')
     def final_stop(self,address):
         return False
 
@@ -67,6 +67,7 @@ class Hardware:
         self.uart=UART(1,baudrate=9600,tx=Pin(4),rx=Pin(5),bits=8,parity=None,stop=1,
                        timeout=0,txbuf=512,rxbuf=128)
         mem32[FDEBUG]=15
+        self.expected_order=(1,2,4,8)
         self.ports=[Port(i,cfg[2],self) for i in range(4)]
     def scan(self):
         self.load(0)
@@ -84,13 +85,25 @@ class Hardware:
     def on(self):
         self.off()
         self.cancel()
-        raise RuntimeError('OP8.1 TX prohibited')
+        raise RuntimeError('OP9 TX prohibited')
     def cancel(self):
         for p in self.ports:
             p.tx.active(0)
             p.rx.active(0)
 started=False
+def validate_scan(hw,word,axes):
+    if (type(word)!=int or not 0<=word<1<<48 or type(axes) not in (list,tuple)
+        or len(axes)!=3 or any(type(a)!=int or not 0<=a<=65535 for a in axes)):
+        hw.off()
+        hw.cancel()
+        raise RuntimeError('SCAN INVALID')
+
 def check_observer(hw,engine):
+    if (len(hw.ports)!=4 or tuple(p.mask for p in hw.ports)!=hw.expected_order
+            or sorted(hw.expected_order)!=[1,2,4,8]):
+        hw.off()
+        hw.cancel()
+        raise RuntimeError('PORT MAP')
     # An observer must never request a gate, even if readback agrees.
     if engine.permit or engine.enabled or hw.sense():
         hw.off()
@@ -104,7 +117,7 @@ def check_observer(hw,engine):
 def run(permit):
     global started
     Pin(15,Pin.OUT,value=0)
-    if permit is not False:raise RuntimeError("OP8.1 observation only")
+    if permit is not False:raise RuntimeError("OP9 observation only")
     if started:raise RuntimeError('cold restart required')
     started=True
     Pin(15,Pin.OUT,value=0)
@@ -112,6 +125,7 @@ def run(permit):
     profile=profile5.read()
     cfg=profile5.activate(profile)
     h=Hardware(cfg)
+    h.expected_order=tuple(1<<(r[0]-1) for r in profile[4])
     h.ports=[h.ports[r[0]-1] for r in profile[4]]
     try:
         e=Engine(h,cfg,Panel(h.uart,wire_timing=True),False)
@@ -123,6 +137,8 @@ def run(permit):
             check_observer(h,e)
             h.scanned=time.ticks_us()
             w,a=h.scan()
+            validate_scan(h,w,a)
+            check_observer(h,e)
             op=e.session.operator
             if previous is not None and (any(op.last_vector) or op.pending_vector):
                 if not 0<=time.ticks_diff(time.ticks_us(),previous)<=MAX_ACTIVE_SAMPLE_GAP_MS*1000:
@@ -153,6 +169,11 @@ def measure(samples=100):
     rows=[[] for _ in axes]
     for _ in range(samples):
         if g():raise RuntimeError('inhibit failed')
-        for i,a in enumerate(axes):rows[i].append(a.read_u16())
+        for i,a in enumerate(axes):
+            v=a.read_u16()
+            if g() or type(v)!=int or not 0<=v<=65535:
+                g(0)
+                raise RuntimeError('INHIBIT OR SAMPLE')
+            rows[i].append(v)
         time.sleep_ms(5)
     return [(min(r),sum(r)//len(r),max(r)) for r in rows]
