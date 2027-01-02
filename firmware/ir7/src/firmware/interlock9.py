@@ -71,5 +71,10 @@ class Supervisor:
 
 def actual(outputs,welded):
     # Ideal series elements. No implication of load stopping or braking.
+    # Reject incomplete or ambiguous evidence rather than allowing zip()
+    # truncation (including all([]) == True) to produce a verdict.
+    for pair in (outputs,welded):
+        if type(pair)!=tuple or len(pair)!=2 or any(type(v)!=bool for v in pair):
+            raise ValueError('two explicit boolean element states required')
     return all(out or weld for out,weld in zip(outputs,welded))
 
